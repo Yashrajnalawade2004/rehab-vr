@@ -1,0 +1,109 @@
+<div class="page-header">
+    <div>
+        <h1>Patients</h1>
+        <p>Manage and monitor your patients</p>
+    </div>
+    <button class="btn btn-primary" id="add-patient-btn">+ Add Patient</button>
+</div>
+
+<!-- Search bar -->
+<div class="search-bar mb-24">
+    <div class="search-input-wrapper">
+        <span class="search-icon">&#128269;</span>
+        <input
+            type="text"
+            class="search-input"
+            id="patient-search"
+            placeholder="Search patients by name, condition..."
+        >
+    </div>
+</div>
+
+<!-- Patients table -->
+<div class="table-wrapper">
+    <div class="table-header">
+        <span class="table-title">All Patients</span>
+        <span class="text-muted" id="patient-count"></span>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Age</th>
+                <th>Condition</th>
+                <th>Last Session</th>
+                <th>Sessions</th>
+                <th>Avg Accuracy</th>
+            </tr>
+        </thead>
+        <tbody id="patients-tbody">
+            <tr>
+                <td colspan="6">
+                    <div class="spinner-overlay">
+                        <div class="spinner"></div>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Patient Modal -->
+<div class="modal-overlay" id="add-patient-modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h2>Add New Patient</h2>
+            <button class="modal-close" id="modal-close-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="add-patient-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="patient-name">Full Name</label>
+                        <input type="text" class="form-input" id="patient-name" name="name" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="patient-age">Age</label>
+                        <input type="number" class="form-input" id="patient-age" name="age" placeholder="45" min="1" max="150" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="patient-gender">Gender</label>
+                        <select class="form-select" id="patient-gender" name="gender" required>
+                            <option value="">Select gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="patient-condition">Condition</label>
+                        <input type="text" class="form-input" id="patient-condition" name="condition" placeholder="ACL Tear, Stroke Recovery..." required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="patient-notes">Medical Notes</label>
+                    <textarea class="form-textarea" id="patient-notes" name="medical_notes" placeholder="Additional medical notes..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="patient-phone">Contact Phone</label>
+                        <input type="tel" class="form-input" id="patient-phone" name="contact_phone" placeholder="+1 (555) 123-4567">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="patient-email">Contact Email</label>
+                        <input type="email" class="form-input" id="patient-email" name="contact_email" placeholder="patient@email.com">
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="modal-cancel-btn">Cancel</button>
+            <button class="btn btn-primary" id="modal-save-btn">Save Patient</button>
+        </div>
+    </div>
+</div>

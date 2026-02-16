@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>RehabVR — Virtual Trainer</title>
+
+  <!-- A-Frame core -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+
+  <!-- Project scripts (must load AFTER A-Frame) -->
+  <script src="hologram-shader.js"></script>
+  <script src="avatar-controller.js"></script>
+
+  <style>
+    /* ── Full-viewport reset ─────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+    /* ── Back-to-app overlay (hidden in VR mode) ─────────── */
+    #back-link {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      z-index: 9999;
+      background: rgba(0, 212, 255, 0.15);
+      border: 1px solid rgba(0, 212, 255, 0.5);
+      color: #00d4ff;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      text-decoration: none;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s;
+    }
+    #back-link:hover { background: rgba(0, 212, 255, 0.30); }
+
+    /* ── Exercise selector panel (non-VR overlay) ────────── */
+    #exercise-panel {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      gap: 10px;
+      background: rgba(10, 10, 30, 0.80);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      border-radius: 10px;
+      padding: 10px 18px;
+      backdrop-filter: blur(8px);
+    }
+    #exercise-panel button {
+      background: rgba(0, 212, 255, 0.12);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      color: #c0f0ff;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    #exercise-panel button:hover,
+    #exercise-panel button.active {
+      background: rgba(0, 212, 255, 0.35);
+      color: #fff;
+    }
+
+    /* Hide overlays when in VR (A-Frame adds .a-fullscreen) */
+    .a-fullscreen #back-link,
+    .a-fullscreen #exercise-panel { display: none; }
+  </style>
+</head>
+
+<body>
+  <!-- ── Back Link ─────────────────────────────────────────── -->
+  <a id="back-link" href="../index.html">&#8592; Back to RehabVR</a>
+
+  <!-- ── Exercise Selector ─────────────────────────────────── -->
+  <div id="exercise-panel">
+    <button class="active" data-exercise="squats">Squats</button>
+    <button data-exercise="suryanamaskar">Surya Namaskar</button>
+    <button data-exercise="knee_rehab">Knee Rehab</button>
+    <button data-exercise="balance">Balance</button>
+  </div>
+
+  <!-- ============================================================
+       A-Frame Scene
+       ============================================================ -->
+  <a-scene
+    vr-mode-ui="enabled: true; enterVRButton: #enterVRBtn"
+    renderer="antialias: true; colorManagement: true; physicallyCorrectLights: true"
+    background="color: #070714"
+    fog="type: exponential; color: #070714; density: 0.06"
+  >
+
+    <!-- ── Asset Management ──────────────────────────────── -->
+    <a-assets timeout="30000">
+      <!-- Add GLB models here when available, e.g.:
+           <a-asset-item id="avatar-model" src="../assets/models/trainer.glb"></a-asset-item>
+      -->
+    </a-assets>
+
+    <!-- ============================================================
+         Environment: Gym / Studio Floor
+         ============================================================ -->
+
+    <!-- Main floor plane -->
+    <a-plane
+      position="0 0 0"
+      rotation="-90 0 0"
+      width="24"
+      height="24"
+      color="#0b0b22"
+      material="opacity: 0.95; side: double"
+    ></a-plane>
+
+    <!-- Grid overlay on floor -->
+    <a-entity id="floor-grid" position="0 0.005 0" rotation="-90 0 0">
+      <a-plane
+        width="24" height="24"
+        material="
+          shader: flat;
+          color: #00d4ff;
+          opacity: 0.08;
+          repeat: 24 24;
+          src: none;
+          wireframe: false;
+          side: double;
+        "
+      ></a-plane>
+    </a-entity>
+
+    <!-- Grid lines (procedural via thin boxes) — X axis lines -->
+    <a-entity id="grid-lines">
+      <!-- We create grid lines programmatically below -->
+    </a-entity>
+
+    <!-- Circular platform under the avatar -->
+    <a-cylinder
+      position="0 0.02 -3"
+      radius="1.2"
+      height="0.04"
+      color="#00d4ff"
+      material="opacity: 0.15; shader: flat"
+      segments-radial="64"
+    ></a-cylinder>
+    <a-cylinder
+      position="0 0.01 -3"
+      radius="1.5"
+      height="0.02"
+      color="#00d4ff"
+      material="opacity: 0.06; shader: flat"
+      segments-radial="64"
+    ></a-cylinder>
+
+    <!-- Boundary pillars (decorative) -->
+    <a-cylinder position="-4 1.2 -6" radius="0.06" height="2.4" material="shader: flat; color: #00d4ff; opacity: 0.12"></a-cylinder>
+    <a-cylinder position=" 4 1.2 -6" radius="0.06" height="2.4" material="shader: flat; color: #00d4ff; opacity: 0.12"></a-cylinder>
+    <a-cylinder position="-4 1.2  0" radius="0.06" height="2.4" material="shader: flat; color: #00d4ff; opacity: 0.12"></a-cylinder>
+    <a-cylinder position=" 4 1.2  0" radius="0.06" height="2.4" material="shader: flat; color: #00d4ff; opacity: 0.12"></a-cylinder>
+
+    <!-- Pillar top glow spheres -->
+    <a-sphere position="-4 2.5 -6" radius="0.09" material="shader: flat; color: #00d4ff; opacity: 0.5"></a-sphere>
+    <a-sphere position=" 4 2.5 -6" radius="0.09" material="shader: flat; color: #00d4ff; opacity: 0.5"></a-sphere>
+    <a-sphere position="-4 2.5  0" radius="0.09" material="shader: flat; color: #00d4ff; opacity: 0.5"></a-sphere>
+    <a-sphere position=" 4 2.5  0" radius="0.09" material="shader: flat; color: #00d4ff; opacity: 0.5"></a-sphere>
+
+    <!-- Back wall (subtle) -->
+    <a-plane
+      position="0 2.5 -8"
+      width="20"
+      height="5"
+      color="#0a0a28"
+      material="opacity: 0.6; shader: flat; side: double"
+    ></a-plane>
+
+    <!-- ============================================================
+         Lighting
+         ============================================================ -->
+
+    <!-- Ambient fill light (cool blue tint) -->
+    <a-light
+      type="ambient"
+      color="#1a1a40"
+      intensity="0.5"
+    ></a-light>
+
+    <!-- Hemisphere light for soft environmental fill -->
+    <a-light
+      type="hemisphere"
+      color="#1a2a4a"
+      ground-color="#050510"
+      intensity="0.4"
+    ></a-light>
+
+    <!-- Main spotlight on the avatar platform -->
+    <a-light
+      type="spot"
+      color="#00d4ff"
+      intensity="1.8"
+      angle="45"
+      penumbra="0.6"
+      decay="1.5"
+      distance="12"
+      position="0 6 -2"
+      target="#trainer-avatar"
+      cast-shadow="true"
+    ></a-light>
+
+    <!-- Secondary warm fill from the side -->
+    <a-light
+      type="spot"
+      color="#4466aa"
+      intensity="0.6"
+      angle="50"
+      penumbra="0.8"
+      decay="2"
+      distance="10"
+      position="3 4 -1"
+      target="#trainer-avatar"
+    ></a-light>
+
+    <!-- Subtle back-rim light -->
+    <a-light
+      type="point"
+      color="#00d4ff"
+      intensity="0.3"
+      distance="8"
+      decay="2"
+      position="0 3 -5.5"
+    ></a-light>
+
+    <!-- ============================================================
+         Trainer Avatar (center of scene)
+         ============================================================
+
+         To use a GLB model, set the model attribute:
+           avatar-controller="model: ../assets/models/trainer.glb; exercise: squats"
+
+         Leave model empty for the stick-figure fallback demo.
+    -->
+    <a-entity
+      id="trainer-avatar"
+      position="0 0 -3"
+      avatar-controller="model: ; exercise: squats; speed: 1"
+    ></a-entity>
+
+    <!-- ============================================================
+         Camera Rig — Stereoscopic setup for Google Cardboard
+         ============================================================
+         The camera entity sits inside a rig so we can move the
+         whole viewpoint without fighting the look-controls.
+         `vr-mode-ui` gives the Cardboard goggle button.
+         The embedded camera uses look-controls for gyro/touch.
+    -->
+    <a-entity
+      id="camera-rig"
+      position="0 1.6 1"
+    >
+      <a-camera
+        id="main-camera"
+        look-controls="pointerLockEnabled: false"
+        wasd-controls="enabled: true; acceleration: 20"
+        fov="80"
+        near="0.05"
+        far="100"
+      >
+        <!-- ── HUD Overlay ───────────────────────────────── -->
+        <!-- Attached to camera so it follows the user's gaze -->
+
+        <!-- Exercise name (top-left of view) -->
+        <a-text
+          id="hud-exercise"
+          value="Exercise: Squats"
+          color="#00d4ff"
+          align="left"
+          width="2.4"
+          position="-0.52 0.38 -1"
+          opacity="0.9"
+        ></a-text>
+
+        <!-- Rep counter (top-right of view) -->
+        <a-text
+          id="hud-reps"
+          value="Reps: 0"
+          color="#00ffa0"
+          align="right"
+          width="2.4"
+          position="0.52 0.38 -1"
+          opacity="0.9"
+        ></a-text>
+
+        <!-- Feedback text (bottom-center) -->
+        <a-text
+          id="hud-feedback"
+          value="Get ready..."
+          color="#ffcc00"
+          align="center"
+          width="2.8"
+          position="0 -0.34 -1"
+          opacity="0.85"
+        ></a-text>
+
+        <!-- Subtle reticle dot (center) -->
+        <a-circle
+          radius="0.003"
+          color="#00d4ff"
+          material="shader: flat; opacity: 0.4"
+          position="0 0 -1"
+        ></a-circle>
+
+      </a-camera>
+    </a-entity>
+
+    <!-- ============================================================
+         Sky / Background particles (decorative)
+         ============================================================ -->
+    <a-sky color="#070714"></a-sky>
+
+  </a-scene>
+
+  <!-- ============================================================
+       Scene Initialization & Controls Script
+       ============================================================ -->
+  <script>
+    (function () {
+      "use strict";
+
+      var scene = document.querySelector("a-scene");
+
+      /* ── Build procedural grid lines on the floor ──────── */
+      scene.addEventListener("loaded", function () {
+        var gridContainer = document.getElementById("grid-lines");
+        var spacing = 1;  /* 1 metre between lines */
+        var halfSize = 12;
+        var lineColor = "#00d4ff";
+        var lineOpacity = 0.06;
+
+        for (var i = -halfSize; i <= halfSize; i += spacing) {
+          /* Lines along X */
+          var lineX = document.createElement("a-box");
+          lineX.setAttribute("position", i + " 0.003 0");
+          lineX.setAttribute("width", "0.01");
+          lineX.setAttribute("height", "0.002");
+          lineX.setAttribute("depth", String(halfSize * 2));
+          lineX.setAttribute("material", "shader: flat; color: " + lineColor + "; opacity: " + lineOpacity);
+          gridContainer.appendChild(lineX);
+
+          /* Lines along Z */
+          var lineZ = document.createElement("a-box");
+          lineZ.setAttribute("position", "0 0.003 " + i);
+          lineZ.setAttribute("width", String(halfSize * 2));
+          lineZ.setAttribute("height", "0.002");
+          lineZ.setAttribute("depth", "0.01");
+          lineZ.setAttribute("material", "shader: flat; color: " + lineColor + "; opacity: " + lineOpacity);
+          gridContainer.appendChild(lineZ);
+        }
+      });
+
+      /* ── Floating dust particles ───────────────────────── */
+      scene.addEventListener("loaded", function () {
+        var particleCount = 60;
+        for (var i = 0; i < particleCount; i++) {
+          var particle = document.createElement("a-sphere");
+          var px = (Math.random() - 0.5) * 14;
+          var py = 0.3 + Math.random() * 3.5;
+          var pz = -1 + (Math.random() - 0.5) * 10;
+          var size = 0.008 + Math.random() * 0.015;
+          particle.setAttribute("position", px + " " + py + " " + pz);
+          particle.setAttribute("radius", String(size));
+          particle.setAttribute("material", "shader: flat; color: #00d4ff; opacity: " + (0.15 + Math.random() * 0.3));
+
+          /* Gentle float animation */
+          var dur = 4000 + Math.random() * 6000;
+          var dy  = 0.3 + Math.random() * 0.5;
+          particle.setAttribute("animation", "property: position; dir: alternate; loop: true; easing: easeInOutSine; dur: " + dur + "; to: " + px + " " + (py + dy) + " " + pz);
+          scene.appendChild(particle);
+        }
+      });
+
+      /* ── Exercise selector buttons ─────────────────────── */
+      var buttons = document.querySelectorAll("#exercise-panel button");
+      var avatar  = document.getElementById("trainer-avatar");
+      var hudExercise = null;
+
+      /* Map internal names to display names */
+      var displayNames = {
+        squats: "Squats",
+        suryanamaskar: "Surya Namaskar",
+        knee_rehab: "Knee Rehab",
+        balance: "Balance"
+      };
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener("click", function () {
+          var ex = this.getAttribute("data-exercise");
+
+          /* Update button states */
+          for (var j = 0; j < buttons.length; j++) { buttons[j].classList.remove("active"); }
+          this.classList.add("active");
+
+          /* Update avatar exercise */
+          avatar.setAttribute("avatar-controller", "exercise", ex);
+
+          /* Update HUD */
+          var exEl = document.getElementById("hud-exercise");
+          if (exEl) { exEl.setAttribute("value", "Exercise: " + (displayNames[ex] || ex)); }
+
+          /* Reset rep counter on exercise change */
+          var repEl = document.getElementById("hud-reps");
+          if (repEl) { repEl.setAttribute("value", "Reps: 0"); }
+
+          /* Update feedback */
+          var fbEl = document.getElementById("hud-feedback");
+          if (fbEl) { fbEl.setAttribute("value", "Switched to " + (displayNames[ex] || ex)); }
+        });
+      }
+
+      /* ── Keyboard shortcut: 1-4 to switch exercises ────── */
+      var exerciseKeys = { "1": "squats", "2": "suryanamaskar", "3": "knee_rehab", "4": "balance" };
+      document.addEventListener("keydown", function (e) {
+        var ex = exerciseKeys[e.key];
+        if (ex) {
+          for (var j = 0; j < buttons.length; j++) {
+            if (buttons[j].getAttribute("data-exercise") === ex) {
+              buttons[j].click();
+              break;
+            }
+          }
+        }
+      });
+
+      /* ── Expose global API for integration with main app ── */
+      window.RehabVR = window.RehabVR || {};
+
+      window.RehabVR.setExercise = function (name) {
+        avatar.setAttribute("avatar-controller", "exercise", name);
+        var exEl = document.getElementById("hud-exercise");
+        if (exEl) { exEl.setAttribute("value", "Exercise: " + (displayNames[name] || name)); }
+      };
+
+      window.RehabVR.setSpeed = function (s) {
+        avatar.setAttribute("avatar-controller", "speed", s);
+      };
+
+      window.RehabVR.setRepCount = function (n) {
+        var el = document.getElementById("hud-reps");
+        if (el) { el.setAttribute("value", "Reps: " + n); }
+      };
+
+      window.RehabVR.setFeedback = function (msg) {
+        var el = document.getElementById("hud-feedback");
+        if (el) { el.setAttribute("value", msg); }
+      };
+
+      /* ── Rep counting demo (cycles reps for visual testing) */
+      var demoRepCount = 0;
+      var repInterval = null;
+
+      scene.addEventListener("loaded", function () {
+        /* Auto-increment reps every few seconds as a demo */
+        repInterval = setInterval(function () {
+          demoRepCount++;
+          var repEl = document.getElementById("hud-reps");
+          if (repEl) { repEl.setAttribute("value", "Reps: " + demoRepCount); }
+
+          /* Cycle feedback messages */
+          var messages = [
+            "Good form!",
+            "Keep your back straight",
+            "Nice pace!",
+            "Lower a bit more",
+            "Great job!",
+            "Breathe steadily",
+            "Almost there!",
+            "Perfect form!",
+            "Stay focused"
+          ];
+          var fbEl = document.getElementById("hud-feedback");
+          if (fbEl) {
+            fbEl.setAttribute("value", messages[demoRepCount % messages.length]);
+          }
+        }, 3000);
+      });
+
+      /* Stop demo counter when a real app takes over */
+      window.RehabVR.stopDemoCounter = function () {
+        if (repInterval) { clearInterval(repInterval); repInterval = null; }
+      };
+
+    })();
+  </script>
+
+</body>
+</html>

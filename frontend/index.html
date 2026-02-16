@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RehabVR — AI-Powered Remote Rehabilitation</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- ================================================================== -->
+    <!--  SCREEN 1 — Exercise Selection                                      -->
+    <!-- ================================================================== -->
+    <div id="screen-select" class="screen active">
+        <header class="app-header">
+            <div class="logo">
+                <span class="logo-icon">&#9883;</span>
+                <h1 class="logo-text">RehabVR</h1>
+            </div>
+            <p class="subtitle">AI-Powered Affordable Remote Rehabilitation Monitoring</p>
+        </header>
+
+        <main class="selection-main">
+            <h2 class="section-title">Choose Your Exercise</h2>
+            <div class="exercise-grid">
+
+                <!-- Squats Card -->
+                <div class="exercise-card" data-exercise="squats">
+                    <div class="card-icon-wrap">
+                        <span class="card-icon">&#127947;</span>
+                    </div>
+                    <h3 class="card-title">Squats</h3>
+                    <p class="card-desc">Lower body strength training with real-time knee and hip angle tracking for perfect form.</p>
+                    <div class="card-tags">
+                        <span class="tag">Strength</span>
+                        <span class="tag">Lower Body</span>
+                    </div>
+                </div>
+
+                <!-- Suryanamaskar Card -->
+                <div class="exercise-card" data-exercise="suryanamaskar">
+                    <div class="card-icon-wrap">
+                        <span class="card-icon">&#9728;</span>
+                    </div>
+                    <h3 class="card-title">Suryanamaskar</h3>
+                    <p class="card-desc">Sun salutation flow through 12 guided poses with full-body posture analysis and step tracking.</p>
+                    <div class="card-tags">
+                        <span class="tag">Flexibility</span>
+                        <span class="tag">Full Body</span>
+                    </div>
+                </div>
+
+                <!-- Knee Rehab Card -->
+                <div class="exercise-card" data-exercise="knee_rehab">
+                    <div class="card-icon-wrap">
+                        <span class="card-icon">&#129470;</span>
+                    </div>
+                    <h3 class="card-title">Knee Rehab</h3>
+                    <p class="card-desc">Controlled knee extension and flexion exercises designed for post-injury rehabilitation.</p>
+                    <div class="card-tags">
+                        <span class="tag">Rehab</span>
+                        <span class="tag">Knee</span>
+                    </div>
+                </div>
+
+                <!-- Balance Card -->
+                <div class="exercise-card" data-exercise="balance">
+                    <div class="card-icon-wrap">
+                        <span class="card-icon">&#9878;</span>
+                    </div>
+                    <h3 class="card-title">Balance</h3>
+                    <p class="card-desc">Stability and proprioception training with center-of-gravity monitoring and hip alignment checks.</p>
+                    <div class="card-tags">
+                        <span class="tag">Stability</span>
+                        <span class="tag">Core</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="vr-link-wrap">
+                <a href="vr/vr-scene.html" class="btn btn-secondary btn-vr">
+                    <span class="btn-vr-icon">&#128083;</span>
+                    Enter VR Mode
+                </a>
+            </div>
+        </main>
+
+        <footer class="app-footer">
+            <p>RehabVR &mdash; Making physiotherapy accessible and affordable</p>
+        </footer>
+    </div>
+
+
+    <!-- ================================================================== -->
+    <!--  SCREEN 2 — Pre-session Setup                                       -->
+    <!-- ================================================================== -->
+    <div id="screen-presession" class="screen">
+        <header class="session-header">
+            <button id="btn-back-select" class="btn btn-icon" title="Back to selection">
+                &#8592; Back
+            </button>
+            <div class="header-info">
+                <h2 id="presession-exercise-name" class="exercise-label">Squats</h2>
+                <span class="badge badge-cyan">Setting Up</span>
+            </div>
+        </header>
+
+        <main class="presession-main">
+            <div class="presession-content">
+
+                <!-- Patient Info Form -->
+                <div class="presession-form-panel">
+                    <h3 class="panel-title">Session Information</h3>
+                    <div class="form-group">
+                        <label for="patient-name" class="form-label">Patient Name</label>
+                        <input type="text" id="patient-name" class="form-input" placeholder="Enter patient name" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label for="patient-id" class="form-label">Patient ID <span class="label-optional">(optional)</span></label>
+                        <input type="text" id="patient-id" class="form-input" placeholder="e.g. PT-00123" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Selected Exercise</label>
+                        <div class="selected-exercise-display">
+                            <span id="presession-exercise-icon" class="exercise-display-icon">&#127947;</span>
+                            <span id="presession-exercise-text" class="exercise-display-text">Squats</span>
+                        </div>
+                    </div>
+                    <button id="btn-start-session" class="btn btn-primary btn-lg">
+                        Start Session
+                    </button>
+                </div>
+
+                <!-- Webcam Preview -->
+                <div class="presession-webcam-panel">
+                    <h3 class="panel-title">Camera Preview</h3>
+                    <div class="webcam-preview-container">
+                        <video id="preview-video" class="webcam-preview" autoplay playsinline muted></video>
+                        <div id="webcam-status" class="webcam-status">
+                            <span class="webcam-status-icon">&#128247;</span>
+                            <span class="webcam-status-text">Initializing camera...</span>
+                        </div>
+                    </div>
+                    <p class="webcam-hint">Position yourself so your full body is visible in the frame.</p>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+
+    <!-- ================================================================== -->
+    <!--  SCREEN 3 — Live Session                                            -->
+    <!-- ================================================================== -->
+    <div id="screen-session" class="screen">
+        <div class="session-layout">
+
+            <!-- Left Panel: Webcam + Pose Overlay -->
+            <div class="session-video-panel">
+                <div class="video-container">
+                    <video id="session-video" class="session-video" autoplay playsinline muted></video>
+                    <canvas id="pose-canvas" class="pose-canvas"></canvas>
+                    <div class="video-overlay-top">
+                        <span id="session-exercise-badge" class="badge badge-cyan">Squats</span>
+                        <span id="session-timer" class="timer-display">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Stats -->
+            <div class="session-stats-panel">
+                <div class="stats-panel-inner">
+
+                    <div class="stats-header">
+                        <h3 id="stats-exercise-name" class="stats-exercise-title">Squats</h3>
+                        <span id="stats-patient-name" class="stats-patient-label">Patient</span>
+                    </div>
+
+                    <!-- Rep Counter -->
+                    <div class="stat-card stat-card-primary">
+                        <div class="stat-card-label">Repetitions</div>
+                        <div id="stat-reps" class="stat-card-value stat-reps-value">0</div>
+                        <div id="stat-rep-state" class="stat-card-sub">Ready</div>
+                    </div>
+
+                    <!-- Accuracy -->
+                    <div class="stat-card">
+                        <div class="stat-card-label">Accuracy</div>
+                        <div class="accuracy-display">
+                            <div class="accuracy-ring">
+                                <svg viewBox="0 0 120 120" class="accuracy-svg">
+                                    <circle cx="60" cy="60" r="52" class="accuracy-bg"></circle>
+                                    <circle id="accuracy-circle" cx="60" cy="60" r="52" class="accuracy-fg"></circle>
+                                </svg>
+                                <span id="stat-accuracy" class="accuracy-text">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fatigue Meter -->
+                    <div class="stat-card">
+                        <div class="stat-card-label">Fatigue Level</div>
+                        <div class="fatigue-meter">
+                            <div class="fatigue-bar-track">
+                                <div id="fatigue-bar-fill" class="fatigue-bar-fill" style="width: 0%;"></div>
+                            </div>
+                            <div class="fatigue-labels">
+                                <span>Fresh</span>
+                                <span id="fatigue-value">0%</span>
+                                <span>Tired</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Breathing Rate -->
+                    <div class="stat-card">
+                        <div class="stat-card-label">Breathing Rate</div>
+                        <div class="breathing-display">
+                            <span id="stat-breathing" class="breathing-value">--</span>
+                            <span class="breathing-unit">breaths/min</span>
+                        </div>
+                    </div>
+
+                    <!-- Live Feedback -->
+                    <div class="stat-card stat-card-feedback">
+                        <div class="stat-card-label">Live Feedback</div>
+                        <div id="feedback-area" class="feedback-area">
+                            <div class="feedback-msg feedback-info">Waiting to start...</div>
+                        </div>
+                    </div>
+
+                    <!-- Stop Button -->
+                    <button id="btn-stop-session" class="btn btn-danger btn-lg btn-stop">
+                        Stop Session
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- ================================================================== -->
+    <!--  SCREEN 4 — Session Complete                                        -->
+    <!-- ================================================================== -->
+    <div id="screen-complete" class="screen">
+        <div class="complete-container">
+            <div class="complete-header">
+                <span class="complete-icon">&#9989;</span>
+                <h2 class="complete-title">Session Complete</h2>
+                <p class="complete-subtitle">Great work! Here is your session summary.</p>
+            </div>
+
+            <!-- Summary Stats Grid -->
+            <div class="summary-grid">
+
+                <div class="summary-card">
+                    <div class="summary-card-icon">&#128170;</div>
+                    <div class="summary-card-value" id="summary-reps">0</div>
+                    <div class="summary-card-label">Total Reps</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-card-icon">&#127919;</div>
+                    <div class="summary-card-value" id="summary-accuracy">0%</div>
+                    <div class="summary-card-label">Avg Accuracy</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-card-icon">&#9201;</div>
+                    <div class="summary-card-value" id="summary-duration">00:00</div>
+                    <div class="summary-card-label">Duration</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-card-icon">&#9889;</div>
+                    <div class="summary-card-value" id="summary-fatigue">0%</div>
+                    <div class="summary-card-label">Fatigue Score</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-card-icon">&#127788;</div>
+                    <div class="summary-card-value" id="summary-breathing">--</div>
+                    <div class="summary-card-label">Breaths/Min</div>
+                </div>
+
+                <div class="summary-card">
+                    <div class="summary-card-icon">&#128200;</div>
+                    <div class="summary-card-value" id="summary-exercise">--</div>
+                    <div class="summary-card-label">Exercise</div>
+                </div>
+
+            </div>
+
+            <!-- Feedback Summary -->
+            <div class="feedback-summary-panel">
+                <h3 class="panel-title">Session Feedback</h3>
+                <div id="summary-feedback" class="feedback-summary-list">
+                    <p class="feedback-summary-empty">No feedback recorded.</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="complete-actions">
+                <button id="btn-save-session" class="btn btn-primary btn-lg">
+                    Save Session
+                </button>
+                <button id="btn-try-again" class="btn btn-secondary btn-lg">
+                    Try Again
+                </button>
+                <button id="btn-new-exercise" class="btn btn-outline btn-lg">
+                    New Exercise
+                </button>
+            </div>
+
+            <!-- Save Status Message -->
+            <div id="save-status" class="save-status hidden"></div>
+        </div>
+    </div>
+
+
+    <!-- ================================================================== -->
+    <!--  MediaPipe CDN                                                      -->
+    <!-- ================================================================== -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+
+    <!-- ================================================================== -->
+    <!--  Application JS Modules                                             -->
+    <!-- ================================================================== -->
+    <script src="js/api-client.js"></script>
+    <script src="js/tts-feedback.js"></script>
+    <script src="js/pose-detector.js"></script>
+    <script src="js/exercise-validator.js"></script>
+    <script src="js/rep-counter.js"></script>
+    <script src="js/fatigue-detector.js"></script>
+    <script src="js/respiration.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>

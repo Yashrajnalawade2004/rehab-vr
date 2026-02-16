@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RehabVR - Doctor Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        /* Initial load: hide shell until JS determines auth state */
+        .app-shell .sidebar,
+        .app-shell .main-content {
+            transition: opacity 0.2s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell" id="app-shell">
+        <!-- Mobile menu toggle -->
+        <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle menu">&#9776;</button>
+
+        <!-- Sidebar backdrop for mobile -->
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon">VR</div>
+                <div class="brand-text">
+                    <span class="brand-name">RehabVR</span>
+                    <span class="brand-subtitle">Doctor Dashboard</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a class="nav-item" data-route="#/patients" id="nav-dashboard">
+                    <span class="nav-icon">&#9633;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a class="nav-item" data-route="#/patients" id="nav-patients">
+                    <span class="nav-icon">&#128101;</span>
+                    <span>Patients</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a class="nav-item" id="logout-btn">
+                    <span class="nav-icon">&#10140;</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main content area -->
+        <main class="main-content">
+            <div class="content-wrapper" id="content">
+                <!-- Dynamic page content loads here -->
+                <div class="spinner-overlay" id="initial-loader">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast notification container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Application scripts -->
+    <script src="js/auth.js"></script>
+    <script src="js/api-client.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/dashboard-app.js"></script>
+</body>
+</html>

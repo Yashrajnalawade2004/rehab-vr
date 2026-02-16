@@ -1,0 +1,60 @@
+<a class="back-link" id="back-to-patient">&#8592; Back to Patient</a>
+
+<!-- Session heading -->
+<div class="page-header">
+    <div>
+        <h1 id="session-title">Session Details</h1>
+        <p id="session-subtitle"></p>
+    </div>
+    <button class="btn btn-primary" id="download-report-btn">Download PDF Report</button>
+</div>
+
+<!-- Session info grid -->
+<div class="session-info-grid" id="session-info-grid">
+    <div class="session-info-item">
+        <div class="info-label">Date</div>
+        <div class="info-value" id="session-date">--</div>
+    </div>
+    <div class="session-info-item">
+        <div class="info-label">Exercise Type</div>
+        <div class="info-value" id="session-exercise">--</div>
+    </div>
+    <div class="session-info-item">
+        <div class="info-label">Duration</div>
+        <div class="info-value" id="session-duration">--</div>
+    </div>
+    <div class="session-info-item">
+        <div class="info-label">Accuracy Score</div>
+        <div class="info-value" id="session-accuracy">--</div>
+    </div>
+    <div class="session-info-item">
+        <div class="info-label">Rep Count</div>
+        <div class="info-value" id="session-reps">--</div>
+    </div>
+    <div class="session-info-item">
+        <div class="info-label">Fatigue Score</div>
+        <div class="info-value" id="session-fatigue">--</div>
+    </div>
+    <div class="session-info-item">
+        <div class="info-label">Respiratory Rate</div>
+        <div class="info-value" id="session-respiratory">--</div>
+    </div>
+    <div class="session-info-item">
+        <div class="info-label">Improvement Index</div>
+        <div class="info-value" id="session-improvement">--</div>
+    </div>
+</div>
+
+<!-- Session accuracy chart -->
+<div class="chart-card mb-24">
+    <div class="chart-title">Session Accuracy Visualization</div>
+    <canvas id="session-accuracy-chart" height="280"></canvas>
+</div>
+
+<!-- Feedback log -->
+<div class="feedback-log" id="feedback-section">
+    <h3>Feedback Log</h3>
+    <ul class="feedback-list" id="feedback-list">
+        <li class="text-muted">No feedback recorded for this session.</li>
+    </ul>
+</div>

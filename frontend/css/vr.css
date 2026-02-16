@@ -1,0 +1,830 @@
+/* ================================================================
+   RehabVR — VR Scene Stylesheet
+   Styles for the A-Frame VR scene page (vr/vr-scene.html)
+   Full-screen layout | HUD overlays | Loading screen
+   ================================================================ */
+
+/* ----------------------------------------------------------------
+   0. CSS Custom Properties (shared palette with main.css)
+   ---------------------------------------------------------------- */
+:root {
+    --vr-bg: #020208;
+    --vr-accent: #00d4ff;
+    --vr-accent-glow: rgba(0, 212, 255, 0.35);
+    --vr-accent-dim: rgba(0, 212, 255, 0.12);
+    --vr-danger: #ff4060;
+    --vr-success: #00e676;
+    --vr-warning: #ffab00;
+    --vr-text: #ffffff;
+    --vr-text-secondary: #a0a0b0;
+    --vr-text-muted: #606075;
+    --vr-panel-bg: rgba(10, 10, 20, 0.78);
+    --vr-panel-border: rgba(0, 212, 255, 0.15);
+    --vr-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --vr-radius: 12px;
+    --vr-radius-sm: 8px;
+}
+
+/* ----------------------------------------------------------------
+   1. Reset & Full-screen Base
+   ---------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--vr-bg);
+    font-family: var(--vr-font);
+    color: var(--vr-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ----------------------------------------------------------------
+   2. A-Frame Scene Container
+   ---------------------------------------------------------------- */
+a-scene {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/* Hide the default A-Frame VR button — we have our own controls */
+.a-enter-vr-button {
+    bottom: 20px !important;
+    right: 20px !important;
+    background: var(--vr-panel-bg) !important;
+    border: 1px solid var(--vr-panel-border) !important;
+    border-radius: var(--vr-radius-sm) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    padding: 12px 18px !important;
+    opacity: 0.9 !important;
+    transition: opacity 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.a-enter-vr-button:hover {
+    opacity: 1 !important;
+    box-shadow: 0 0 20px var(--vr-accent-glow) !important;
+}
+
+/* ----------------------------------------------------------------
+   3. Loading Screen
+   ---------------------------------------------------------------- */
+#vr-loading-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--vr-bg);
+    transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+#vr-loading-screen.loaded {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.loading-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.loading-logo-icon {
+    font-size: 2.4rem;
+    color: var(--vr-accent);
+    filter: drop-shadow(0 0 12px var(--vr-accent-glow));
+    animation: loadingPulse 2s ease-in-out infinite;
+}
+
+.loading-logo-text {
+    font-size: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, var(--vr-accent), #7b61ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--vr-accent-dim);
+    border-top-color: var(--vr-accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+}
+
+.loading-text {
+    font-size: 0.9rem;
+    color: var(--vr-text-secondary);
+    letter-spacing: 0.5px;
+}
+
+.loading-progress-track {
+    width: 200px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 16px;
+}
+
+.loading-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--vr-accent), #7b61ff);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+    box-shadow: 0 0 10px var(--vr-accent-glow);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes loadingPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.65;
+        transform: scale(1.08);
+    }
+}
+
+/* ----------------------------------------------------------------
+   4. HUD Overlay Container
+   ---------------------------------------------------------------- */
+#vr-hud {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    font-family: var(--vr-font);
+}
+
+#vr-hud > * {
+    pointer-events: auto;
+}
+
+/* ----------------------------------------------------------------
+   5. HUD — Top Bar
+   ---------------------------------------------------------------- */
+.hud-top-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: linear-gradient(180deg, rgba(2, 2, 8, 0.7) 0%, transparent 100%);
+}
+
+.hud-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hud-brand-icon {
+    font-size: 1.3rem;
+    color: var(--vr-accent);
+}
+
+.hud-brand-text {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--vr-text);
+    letter-spacing: 0.5px;
+}
+
+.hud-exercise-label {
+    display: inline-block;
+    padding: 6px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--vr-accent);
+    background: var(--vr-panel-bg);
+    border: 1px solid var(--vr-panel-border);
+    border-radius: 20px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.hud-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--vr-text-secondary);
+    background: var(--vr-panel-bg);
+    border: 1px solid var(--vr-panel-border);
+    border-radius: var(--vr-radius-sm);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    text-decoration: none;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+}
+
+.hud-back-link:hover {
+    color: var(--vr-text);
+    border-color: var(--vr-accent);
+}
+
+/* ----------------------------------------------------------------
+   6. HUD — Stats Panel (Bottom-Left)
+   ---------------------------------------------------------------- */
+.hud-stats-panel {
+    position: absolute;
+    bottom: 24px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 200px;
+}
+
+.hud-stat-card {
+    background: var(--vr-panel-bg);
+    border: 1px solid var(--vr-panel-border);
+    border-radius: var(--vr-radius);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.hud-stat-icon {
+    font-size: 1.4rem;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--vr-accent-dim);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.hud-stat-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.hud-stat-value {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--vr-text);
+    line-height: 1.2;
+}
+
+.hud-stat-label {
+    font-size: 0.65rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--vr-text-muted);
+}
+
+.hud-stat-value.accent {
+    color: var(--vr-accent);
+    text-shadow: 0 0 12px var(--vr-accent-glow);
+}
+
+/* ----------------------------------------------------------------
+   7. HUD — Feedback Panel (Bottom-Right)
+   ---------------------------------------------------------------- */
+.hud-feedback-panel {
+    position: absolute;
+    bottom: 24px;
+    right: 24px;
+    width: 300px;
+    max-height: 220px;
+    background: var(--vr-panel-bg);
+    border: 1px solid var(--vr-panel-border);
+    border-radius: var(--vr-radius);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.hud-feedback-title {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--vr-text-muted);
+    margin-bottom: 10px;
+}
+
+.hud-feedback-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+.hud-feedback-list::-webkit-scrollbar {
+    width: 3px;
+}
+
+.hud-feedback-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+}
+
+.hud-feedback-msg {
+    font-size: 0.82rem;
+    padding: 8px 12px;
+    border-radius: var(--vr-radius-sm);
+    line-height: 1.4;
+    animation: vrSlideIn 0.3s ease forwards;
+}
+
+.hud-feedback-msg.info {
+    background: rgba(0, 212, 255, 0.08);
+    color: var(--vr-accent);
+    border-left: 3px solid var(--vr-accent);
+}
+
+.hud-feedback-msg.success {
+    background: rgba(0, 230, 118, 0.08);
+    color: var(--vr-success);
+    border-left: 3px solid var(--vr-success);
+}
+
+.hud-feedback-msg.warning {
+    background: rgba(255, 171, 0, 0.08);
+    color: var(--vr-warning);
+    border-left: 3px solid var(--vr-warning);
+}
+
+@keyframes vrSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ----------------------------------------------------------------
+   8. HUD — Timer (Top-Center)
+   ---------------------------------------------------------------- */
+.hud-timer {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--vr-panel-bg);
+    border: 1px solid var(--vr-panel-border);
+    border-radius: var(--vr-radius);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 10px 24px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--vr-text);
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+}
+
+/* ----------------------------------------------------------------
+   9. HUD — Controls (Bottom-Center)
+   ---------------------------------------------------------------- */
+.hud-controls {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+}
+
+.hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    font-family: var(--vr-font);
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--vr-radius-sm);
+    cursor: pointer;
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    outline: none;
+    user-select: none;
+}
+
+.hud-btn:active {
+    transform: scale(0.96);
+}
+
+.hud-btn-primary {
+    background: var(--vr-accent);
+    color: #000;
+    box-shadow: 0 0 20px var(--vr-accent-glow);
+}
+
+.hud-btn-primary:hover {
+    background: #33dfff;
+    box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+}
+
+.hud-btn-danger {
+    background: var(--vr-danger);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(255, 64, 96, 0.25);
+}
+
+.hud-btn-danger:hover {
+    background: #ff5a78;
+    box-shadow: 0 0 24px rgba(255, 64, 96, 0.4);
+}
+
+.hud-btn-outline {
+    background: var(--vr-panel-bg);
+    border: 1px solid var(--vr-panel-border);
+    color: var(--vr-text-secondary);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+.hud-btn-outline:hover {
+    color: var(--vr-text);
+    border-color: var(--vr-accent);
+}
+
+/* ----------------------------------------------------------------
+   10. VR-Specific Panel: Accuracy Gauge
+   ---------------------------------------------------------------- */
+.hud-accuracy-gauge {
+    position: absolute;
+    top: 50%;
+    right: 24px;
+    transform: translateY(-50%);
+    width: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+.hud-accuracy-bar-track {
+    width: 10px;
+    height: 180px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+}
+
+.hud-accuracy-bar-fill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 0%;
+    background: linear-gradient(0deg, var(--vr-danger), var(--vr-warning), var(--vr-success));
+    border-radius: 5px;
+    transition: height 0.5s ease;
+    box-shadow: 0 0 8px rgba(0, 230, 118, 0.3);
+}
+
+.hud-accuracy-value {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--vr-accent);
+    margin-top: 4px;
+}
+
+.hud-accuracy-label {
+    font-size: 0.55rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--vr-text-muted);
+}
+
+/* ----------------------------------------------------------------
+   11. Notification Toast
+   ---------------------------------------------------------------- */
+.vr-toast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--vr-panel-bg);
+    border: 1px solid var(--vr-panel-border);
+    border-radius: var(--vr-radius);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 14px 24px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--vr-text);
+    z-index: 500;
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+}
+
+.vr-toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.vr-toast.toast-success {
+    border-color: var(--vr-success);
+    color: var(--vr-success);
+}
+
+.vr-toast.toast-warning {
+    border-color: var(--vr-warning);
+    color: var(--vr-warning);
+}
+
+.vr-toast.toast-error {
+    border-color: var(--vr-danger);
+    color: var(--vr-danger);
+}
+
+/* ----------------------------------------------------------------
+   12. Instruction Overlay (shown before exercise starts)
+   ---------------------------------------------------------------- */
+.vr-instructions {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2, 2, 8, 0.88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    text-align: center;
+    padding: 32px;
+    transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+.vr-instructions.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.vr-instructions-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+    color: var(--vr-accent);
+    filter: drop-shadow(0 0 14px var(--vr-accent-glow));
+    animation: loadingPulse 2s ease-in-out infinite;
+}
+
+.vr-instructions-title {
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.vr-instructions-text {
+    font-size: 1rem;
+    color: var(--vr-text-secondary);
+    max-width: 480px;
+    line-height: 1.6;
+    margin-bottom: 32px;
+}
+
+.vr-instructions-steps {
+    list-style: none;
+    margin-bottom: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.vr-instructions-steps li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9rem;
+    color: var(--vr-text-secondary);
+}
+
+.vr-instructions-steps .step-num {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: var(--vr-accent-dim);
+    color: var(--vr-accent);
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* ----------------------------------------------------------------
+   13. Scene Reticle / Crosshair (Gaze-based interaction)
+   ---------------------------------------------------------------- */
+.vr-reticle {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border: 2px solid rgba(0, 212, 255, 0.5);
+    border-radius: 50%;
+    z-index: 50;
+    pointer-events: none;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.vr-reticle::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin: -2px 0 0 -2px;
+    background: var(--vr-accent);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--vr-accent-glow);
+}
+
+.vr-reticle.active {
+    transform: scale(1.3);
+    border-color: var(--vr-accent);
+}
+
+/* ----------------------------------------------------------------
+   14. Dark Vignette Edges (immersion)
+   ---------------------------------------------------------------- */
+.vr-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(2, 2, 8, 0.45) 100%);
+}
+
+/* ----------------------------------------------------------------
+   15. Responsive — Smaller VR HUD elements on phones
+   ---------------------------------------------------------------- */
+@media (max-width: 768px) {
+    .hud-top-bar {
+        padding: 10px 14px;
+    }
+
+    .hud-brand-text {
+        font-size: 0.85rem;
+    }
+
+    .hud-exercise-label {
+        font-size: 0.7rem;
+        padding: 4px 12px;
+    }
+
+    .hud-timer {
+        font-size: 1.1rem;
+        padding: 8px 16px;
+    }
+
+    .hud-stats-panel {
+        bottom: 16px;
+        left: 12px;
+        min-width: 160px;
+    }
+
+    .hud-stat-card {
+        padding: 10px 14px;
+        gap: 10px;
+    }
+
+    .hud-stat-value {
+        font-size: 1.1rem;
+    }
+
+    .hud-stat-icon {
+        font-size: 1.1rem;
+        width: 30px;
+        height: 30px;
+    }
+
+    .hud-feedback-panel {
+        width: 240px;
+        bottom: 16px;
+        right: 12px;
+    }
+
+    .hud-accuracy-gauge {
+        right: 12px;
+    }
+
+    .hud-accuracy-bar-track {
+        height: 120px;
+    }
+
+    .hud-controls {
+        bottom: 16px;
+        gap: 8px;
+    }
+
+    .hud-btn {
+        padding: 10px 18px;
+        font-size: 0.8rem;
+    }
+
+    .vr-instructions-title {
+        font-size: 1.4rem;
+    }
+
+    .vr-instructions-text {
+        font-size: 0.9rem;
+    }
+}
+
+/* ----------------------------------------------------------------
+   16. Landscape Phone (typical VR Cardboard orientation)
+   ---------------------------------------------------------------- */
+@media (max-height: 500px) and (orientation: landscape) {
+    .hud-top-bar {
+        padding: 8px 16px;
+    }
+
+    .hud-stats-panel {
+        flex-direction: row;
+        bottom: 8px;
+        left: 8px;
+        min-width: auto;
+    }
+
+    .hud-stat-card {
+        padding: 8px 12px;
+    }
+
+    .hud-feedback-panel {
+        bottom: 8px;
+        right: 8px;
+        max-height: 140px;
+        width: 220px;
+    }
+
+    .hud-timer {
+        top: 8px;
+        padding: 6px 16px;
+        font-size: 1.1rem;
+    }
+
+    .hud-accuracy-gauge {
+        display: none;
+    }
+
+    .hud-controls {
+        bottom: 8px;
+    }
+}
